@@ -65,12 +65,19 @@ const ALL_INTAKES = [
   { value: "September 2026",           label: "September 2026", date: new Date("2026-09-07"), closes: new Date("2026-09-07") },
   { value: "November_2026_09_11_2026", label: "November 2026",  date: new Date("2026-11-09"), closes: new Date("2026-11-30T23:59:59+11:00") },
   { value: "March_2027_22_03_2027",    label: "March 2027",     date: new Date("2027-03-22"), closes: new Date("2027-03-22") },
+  { value: "July_2027_26_07_2027",     label: "July 2027",      date: new Date("2027-07-26"), closes: new Date("2027-07-26") },
 ]
 // Fixed cutoff: keep a just-passed intake (e.g. July) selectable up until
 // this date, rather than hiding it the moment its own date passes. After
 // this cutoff, an intake only shows until its own `closes` date.
 const APPLICATION_CUTOFF_DATE = new Date("2026-08-10")
 const INTAKES = ALL_INTAKES.filter(i => i.closes >= new Date() || new Date() <= APPLICATION_CUTOFF_DATE)
+
+// Intakes that are only offered to applicants whose Residency Status is
+// "None - Currently residing outside Australia" (agent and direct-student forms
+// share this component, so one rule covers both).
+const OFFSHORE_RESIDENCY = "None - Currently residing outside Australia"
+const OFFSHORE_ONLY_INTAKES = ["July_2027_26_07_2027"]
 
 const ENGLISH_TESTS = [
   { value: "IELTS", label: "IELTS" },
@@ -579,6 +586,11 @@ export default function ApplicationForm({ mode, sessionToken, prefillEmail, pref
     if (k === "course_name_australia" && NO_SEPT_COURSES.includes(v) && (prev.intake_australia || "").startsWith("September")) {
       next.intake_australia = ""
     }
+    // Reset an offshore-only intake (e.g. July 2027) if residency changes to anything else,
+    // otherwise the hidden choice would still be submitted.
+    if (k === "residency_status" && v !== OFFSHORE_RESIDENCY && OFFSHORE_ONLY_INTAKES.includes(prev.intake_australia)) {
+      next.intake_australia = ""
+    }
     return next
   })
 
@@ -587,10 +599,14 @@ export default function ApplicationForm({ mode, sessionToken, prefillEmail, pref
   const hideSeptember = NO_SEPT_COURSES.includes(f.course_name_australia)
   // March 2027 is now open to all applicants, regardless of residency status.
   const showMarch2027 = true
+  // Offshore-only intakes (July 2027) show only when residency is "None - Currently residing outside Australia".
+  const showOffshoreOnlyIntakes = f.residency_status === OFFSHORE_RESIDENCY
   const AVAILABLE_INTAKES = (hideSeptember
     ? INTAKES.filter(i => !i.label.startsWith("September"))
     : INTAKES
-  ).filter(i => showMarch2027 || !i.label.startsWith("March"))
+  )
+    .filter(i => showMarch2027 || !i.label.startsWith("March"))
+    .filter(i => showOffshoreOnlyIntakes || !OFFSHORE_ONLY_INTAKES.includes(i.value))
   const isAviation = AVIATION_COURSES.includes(f.course_name_australia)
   const CAMPUSES_FILTERED = isAviation ? ["Melbourne"] : CAMPUSES
   const showPlacementType = WWCC_COURSES.includes(f.course_name_australia)
