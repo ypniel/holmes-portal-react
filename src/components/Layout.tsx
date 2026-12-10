@@ -1,6 +1,7 @@
 import React from "react"
 import { useNavigate } from "react-router-dom"
 import { Header } from "./Header"
+import { ServiceNotice } from "./ServiceNotice"
 
 export function Footer() {
   const navigate = useNavigate()
@@ -24,6 +25,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 overflow-x-hidden">
       <Header />
+      <ServiceNotice />
       <main className="flex-1 pt-16 pb-12 min-w-0 overflow-x-hidden">{children}</main>
       <Footer />
     </div>
