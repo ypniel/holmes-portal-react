@@ -11,7 +11,7 @@ export const SERVICE_NOTICE = {
   title: "Delays to offers",
   message:
     "Our student management system (LUNA) is currently experiencing an outage. " +
-    "Because offers and COEs are created in LUNA, the issuing of offers may be delayed until the system is restored.",
+    "Because offers and COEs are created in LUNA, the issuing of offers and COEs may be delayed until the system is restored.",
   detail:
     "Your applications are safe. You can continue to submit applications, upload documents and send messages as normal, " +
     "and we will process everything as soon as LUNA is back online. Thank you for your patience.",
