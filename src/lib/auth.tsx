@@ -89,6 +89,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const login = (u: User) => {
+    // Reset the service-notice flag so the pop-up shows on every fresh login
+    try { sessionStorage.removeItem("dismissed_notice") } catch {}
     setUser(u)
     sessionStorage.setItem(TAB_FLAG, "1")
     localStorage.setItem(PERSIST_KEY, JSON.stringify({ ...u, _loginTime: Date.now() }))
