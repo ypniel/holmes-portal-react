@@ -8,7 +8,7 @@ import { useAuth } from "../lib/auth"
 export const SERVICE_NOTICE = {
   enabled: true,
   id: "luna-outage-2026-12",
-  title: "Delays to offers",
+  title: "Delays to offers and COEs",
   message:
     "Our student management system (LUNA) is currently experiencing an outage. " +
     "Because offers and COEs are created in LUNA, the issuing of offers and COEs may be delayed until the system is restored.",
